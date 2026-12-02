@@ -1,3 +1,4 @@
+import logging
 from django.shortcuts import render
 from django.contrib.auth.models import Group
 from django.db import transaction, IntegrityError
@@ -16,6 +17,8 @@ from .tasks import send_reset_link
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
+logger = logging.getLogger(__name__)
+print(f"Logger obj initiated: {logger}")
 
 class RegisterView(generics.CreateAPIView):
     """
@@ -36,18 +39,25 @@ class RegisterView(generics.CreateAPIView):
     @transaction.atomic
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+
+        try:
+            serializer.is_valid(raise_exception=True)
+        except ValidationError as e:
+            logger.warning(f"Validation error occured while user registration: {e}")
+            raise
+
         self.perform_create(serializer)
         headers = self.get_success_headers(serializer.data)
         send_welcome_email.delay(username=serializer.validated_data.get('username'), to_email=serializer.validated_data.get('email'))
+        logger.info("User registered successfully")
         return Response({"message": "Registered successfully."}, status=status.HTTP_201_CREATED, headers=headers)
 
     def perform_create(self, serializer):
         try:
             user = serializer.save()
-        except IntegrityError:
-            return Response({"message": "User with email id already exists."}, status=status.HTTP_409_CONFLICT)
-        
+        except IntegrityError as e:
+            logger.warning(e)
+            return Response({"message": "User with email id already exists."}, status=status.HTTP_409_CONFLICT)        
         member_grp = Group.objects.get(name='MEMBER')
         user.groups.add(member_grp)
 

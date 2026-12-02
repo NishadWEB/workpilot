@@ -12,6 +12,6 @@ app.conf.beat_schedule = {
     # Runs every Monday morning at 10:30 AM
     'daily-morning-reminder': {
         'task': 'accounts.tasks.send_morning_reminder',
-        'schedule': crontab(hour=10, minute=30)
+        'schedule': crontab(hour=2, minute=42)
     },
 }
