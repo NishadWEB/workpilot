@@ -36,6 +36,8 @@ from .permissions import (
     IsTaskCommenter,
     IsProjectManagerOfProject,
 )
+from .models import Task
+
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -116,7 +118,7 @@ class ProjectView(ModelViewSet):
             completed_tasks=Count('id', filter=Q(status='COMPLETED')),
             overdue_tasks=Count(
                 'id',
-                filter=Q(due_date__lt=timezone.localdate())
+                filter=Q(due_date__lt=timezone.localdate()) & ~Q(status=Task.Status.COMPLETED)
             ),
         )
 

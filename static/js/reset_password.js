@@ -1,7 +1,3 @@
-/**
- * WorkPilot Login & Registration Controller (auth.js)
- * Implements Section 5.4, 9.2, 12.1 (Register) and 12.2 (Login).
- */
 (function () {
       function initResetPasswordForm() {
         const form = document.getElementById("wpResetPasswordForm");
@@ -47,9 +43,6 @@
             }
 
             try {
-                // Section 12.1: POST /api/v1/auth/password/
-                // Sends ONLY new_password, confirm_password.
-                // Does not auto-login; shows success and navigates to login.
                 const response = await window.WorkPilotAPI.post(
                     `/auth/password/?uid=${uid}&token=${token}`,
                     {

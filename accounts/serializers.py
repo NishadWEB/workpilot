@@ -1,10 +1,15 @@
+import logging
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
 from rest_framework.exceptions import AuthenticationFailed
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError
 User = get_user_model()
+
+logger = logging.getLogger(__name__)
+print(logger)
 
 def get_user_role(user):
     if user.groups.filter(name="MANAGER").exists():
@@ -83,7 +88,12 @@ class UserSerializer(serializers.ModelSerializer):
         username = validated_data.get('username')
         password = validated_data.get('password')
         email = validated_data.get('email')
-        user = User.objects.create_user(username=username, password=password, email=email)
+        try:
+            user = User.objects.create_user(username=username, password=password, email=email)
+        except Exception as e:
+            print("execuetd")
+            logger.warning(e)
+            raise
         return user
 
 
